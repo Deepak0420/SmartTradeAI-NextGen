@@ -9,13 +9,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.smarttradeai.nextgen.data.BinanceMarketRepository
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,8 +33,21 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun SmartTradeDashboard() {
-    val darkBackground = Color(0xFF10151F)
-    val cardBackground = Color(0xFF1C2635)
+    val repository = remember {
+        BinanceMarketRepository()
+    }
+
+    val market by repository.market.collectAsState()
+
+    DisposableEffect(repository) {
+        repository.start()
+        onDispose {
+            repository.stop()
+        }
+    }
+
+    val dark = Color(0xFF10151F)
+    val card = Color(0xFF1C2635)
     val green = Color(0xFF00D395)
     val white = Color.White
     val grey = Color(0xFF9BA8B8)
@@ -40,169 +55,187 @@ fun SmartTradeDashboard() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(darkBackground)
+            .background(dark)
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
         Text(
-            text = "SmartTradeAI",
+            "SmartTradeAI",
             color = white,
             fontSize = 27.sp,
             fontWeight = FontWeight.Bold
         )
 
         Text(
-            text = "Your Binance AI Market Assistant",
+            "Binance AI Market Assistant",
             color = grey,
             fontSize = 13.sp
         )
 
-        Spacer(modifier = Modifier.height(22.dp))
+        Spacer(Modifier.height(20.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = cardBackground
-            )
+                containerColor = card
+            ),
+            shape = RoundedCornerShape(16.dp)
         ) {
-            Column(modifier = Modifier.padding(18.dp)) {
+            Column(Modifier.padding(18.dp)) {
                 Text(
-                    text = "BTCUSDT",
+                    "BTCUSDT",
                     color = white,
                     fontSize = 21.sp,
                     fontWeight = FontWeight.Bold
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(Modifier.height(14.dp))
+
+                Text("SPOT PRICE", color = grey)
 
                 Text(
-                    text = "Live Market Connection",
-                    color = grey,
-                    fontSize = 14.sp
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Text(
-                    text = "Connecting soon...",
+                    if (market.spotPrice > 0)
+                        "$" + String.format(
+                            Locale.US, "%,.2f", market.spotPrice
+                        )
+                    else "Waiting for data...",
                     color = green,
-                    fontSize = 16.sp,
+                    fontSize = 26.sp,
                     fontWeight = FontWeight.Bold
                 )
 
+                Spacer(Modifier.height(14.dp))
+
+                Text("FUTURES PRICE", color = grey)
+
                 Text(
-                    text = "Spot + USDⓈ-M Futures",
-                    color = grey,
-                    fontSize = 12.sp
+                    if (market.futuresPrice > 0)
+                        "$" + String.format(
+                            Locale.US, "%,.2f", market.futuresPrice
+                        )
+                    else "Waiting for data...",
+                    color = white,
+                    fontSize = 22.sp
+                )
+
+                Spacer(Modifier.height(14.dp))
+
+                Text("MARK PRICE", color = grey)
+
+                Text(
+                    if (market.markPrice > 0)
+                        "$" + String.format(
+                            Locale.US, "%,.2f", market.markPrice
+                        )
+                    else "Waiting for data...",
+                    color = white,
+                    fontSize = 20.sp
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(Modifier.height(18.dp))
 
         Text(
-            text = "AI Intelligence Engines",
+            "CONNECTION STATUS",
             color = white,
-            fontSize = 19.sp,
+            fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
+
+        StatusRow("Binance Spot", market.spotConnected, green, grey, white)
+        StatusRow("Binance Futures", market.futuresConnected, green, grey, white)
+
+        Spacer(Modifier.height(20.dp))
+
+        Text(
+            "AI Intelligence Engines",
+            color = white,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
+        )
 
         val engines = listOf(
             "Whale Activity Detector",
             "Liquidity Sweep Detector",
-            "Order Flow & CVD Analysis",
+            "Order Flow & CVD",
             "Liquidation Risk Detector",
             "Open Interest & Funding",
-            "AI Market Decision Engine"
+            "AI Decision Engine"
         )
 
-        engines.forEachIndexed { index, engine ->
+        engines.forEach { engine ->
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 9.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .padding(vertical = 5.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = cardBackground
+                    containerColor = card
                 )
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(15.dp),
+                        .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "${index + 1}.",
-                        color = green,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Text(
-                        text = engine,
-                        color = white,
-                        fontSize = 14.sp
-                    )
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    Text(
-                        text = "Ready",
-                        color = grey,
-                        fontSize = 11.sp
-                    )
+                    Text(engine, color = white)
+                    Spacer(Modifier.weight(1f))
+                    Text("Pending", color = grey, fontSize = 12.sp)
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = cardBackground
-            ),
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "AI Market Decision",
-                    color = white,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Waiting for verified market data.",
-                    color = grey,
-                    fontSize = 14.sp
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "READ-ONLY ADVISORY • NO AUTO TRADING",
-                    color = green,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(Modifier.height(18.dp))
 
         Text(
-            text = "Timeframes: 1m • 5m • 15m • 1h",
-            color = grey,
-            fontSize = 13.sp
+            "Timeframes: 1m • 5m • 15m • 1h",
+            color = grey
         )
+
+        Spacer(Modifier.height(10.dp))
+
+        Text(
+            "READ-ONLY ADVISORY • NO AUTO TRADING",
+            color = green,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+fun StatusRow(
+    title: String,
+    connected: Boolean,
+    green: Color,
+    grey: Color,
+    white: Color
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFF1C2635)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(title, color = white)
+            Spacer(Modifier.weight(1f))
+            Text(
+                if (connected) "Connected" else "Disconnected",
+                color = if (connected) green else grey,
+                fontSize = 12.sp
+            )
+        }
     }
 }
 
