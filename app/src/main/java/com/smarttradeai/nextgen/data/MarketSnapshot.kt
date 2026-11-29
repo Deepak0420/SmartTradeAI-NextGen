@@ -1,3 +1,4 @@
+
 package com.smarttradeai.nextgen.data
 
 data class MarketSnapshot(
@@ -5,11 +6,12 @@ data class MarketSnapshot(
     val spotPrice: Double = 0.0,
     val futuresPrice: Double = 0.0,
     val markPrice: Double = 0.0,
-    val priceChangePercent: Double = 0.0,
-    val volume24h: Double = 0.0,
     val lastUpdateTime: Long = 0L,
     val spotConnected: Boolean = false,
-    val futuresConnected: Boolean = false
+    val futuresConnected: Boolean = false,
+    val candles: Map<String, KlineSnapshot> = emptyMap(),
+    val lastFuturesRestUpdate: Long = 0L,
+    val futuresDataError: String = ""
 )
 
 data class KlineSnapshot(
@@ -40,4 +42,3 @@ data class LiquidationSnapshot(
     val quantity: Double,
     val eventTime: Long
 )
-
