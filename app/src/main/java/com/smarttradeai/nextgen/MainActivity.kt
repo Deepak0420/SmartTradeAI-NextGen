@@ -1,3 +1,4 @@
+
 package com.smarttradeai.nextgen
 
 import android.os.Bundle
@@ -17,25 +18,69 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.smarttradeai.nextgen.account.BinanceApiConnectionScreen
 import com.smarttradeai.nextgen.data.BinanceMarketRepository
 import com.smarttradeai.nextgen.data.KlineSnapshot
 import com.smarttradeai.nextgen.monitor.MonitoringControl
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
             MaterialTheme {
-                SmartTradeDashboard()
+                SmartTradeRoot()
             }
         }
     }
 }
 
 @Composable
-fun SmartTradeDashboard() {
+fun SmartTradeRoot() {
+
+    var showAccountScreen by remember {
+        mutableStateOf(false)
+    }
+
+    if (showAccountScreen) {
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFF10151F))
+        ) {
+
+            TextButton(
+                onClick = {
+                    showAccountScreen = false
+                },
+                modifier = Modifier.padding(start = 8.dp)
+            ) {
+                Text(
+                    "← Back to Dashboard",
+                    color = Color.White
+                )
+            }
+
+            BinanceApiConnectionScreen()
+        }
+
+    } else {
+
+        SmartTradeDashboard(
+            onOpenAccount = {
+                showAccountScreen = true
+            }
+        )
+    }
+}
+
+@Composable
+fun SmartTradeDashboard(
+    onOpenAccount: () -> Unit
+) {
 
     val repository = remember {
         BinanceMarketRepository()
@@ -113,6 +158,18 @@ fun SmartTradeDashboard() {
         Spacer(Modifier.height(12.dp))
 
         MonitoringControl()
+
+        Spacer(Modifier.height(12.dp))
+
+        Button(
+            onClick = onOpenAccount,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF00A878)
+            )
+        ) {
+            Text("BINANCE ACCOUNT & API CONNECTION")
+        }
 
         Spacer(Modifier.height(20.dp))
 
@@ -528,4 +585,3 @@ fun StatusRow(
         }
     }
 }
-
