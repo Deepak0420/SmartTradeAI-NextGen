@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smarttradeai.nextgen.data.BinanceMarketRepository
 import com.smarttradeai.nextgen.data.KlineSnapshot
-import java.util.Locale
 import com.smarttradeai.nextgen.monitor.MonitoringControl
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,22 +69,22 @@ fun SmartTradeDashboard() {
 
     val engines = listOf(
         "Whale Activity Detector" to
-            "अभी विकासाधीन है। इसके लिए बड़े ट्रेड, वॉल्यूम और औसत ट्रेड साइज का विश्लेषण जरूरी है।",
+            "अभी विकासाधीन है। बड़े ट्रेड, वॉल्यूम और औसत ट्रेड साइज का विश्लेषण जरूरी है।",
 
         "Liquidity Sweep Detector" to
-            "अभी विकासाधीन है। इसके लिए पुराने High/Low, Wick और Breakout का विश्लेषण जरूरी है।",
+            "अभी विकासाधीन है। पुराने High/Low, Wick और Breakout का विश्लेषण जरूरी है।",
 
         "Order Flow & CVD" to
-            "अभी विकासाधीन है। इसके लिए Buyer और Seller के ट्रेड वॉल्यूम का विश्लेषण जरूरी है।",
+            "अभी विकासाधीन है। Buyer और Seller के ट्रेड वॉल्यूम का विश्लेषण जरूरी है।",
 
         "Liquidation Risk Detector" to
-            "Liquidation Stream की सदस्यता मौजूद है, लेकिन Risk Calculation अभी लागू नहीं है।",
+            "Liquidation Stream उपलब्ध है, लेकिन Risk Calculation अभी लागू नहीं है।",
 
         "Open Interest & Funding" to
-            "अभी विकासाधीन है। इसके लिए Open Interest और Funding Rate का डेटा जोड़ना बाकी है।",
+            "अभी विकासाधीन है। Open Interest और Funding Rate का डेटा जोड़ना बाकी है।",
 
         "AI Decision Engine" to
-            "अभी विकासाधीन है। सभी Engine के सत्यापित परिणाम मिलने के बाद ही निर्णय बनेगा। अभी कोई BUY/SELL Signal जारी नहीं किया जा रहा।"
+            "अभी विकासाधीन है। सभी Engines के सत्यापित परिणाम मिलने के बाद ही निर्णय बनेगा। अभी कोई BUY/SELL Signal जारी नहीं किया जा रहा।"
     )
 
     Column(
@@ -102,15 +102,17 @@ fun SmartTradeDashboard() {
             fontWeight = FontWeight.Bold
         )
 
+        Spacer(Modifier.height(4.dp))
+
         Text(
             "Binance AI Market Assistant",
             color = grey,
             fontSize = 13.sp
-            
-Spacer(Modifier.height(12.dp))
-MonitoringControl()
-
         )
+
+        Spacer(Modifier.height(12.dp))
+
+        MonitoringControl()
 
         Spacer(Modifier.height(20.dp))
 
