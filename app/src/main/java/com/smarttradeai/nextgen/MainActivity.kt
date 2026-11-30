@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.smarttradeai.nextgen.data.BinanceMarketRepository
 import com.smarttradeai.nextgen.data.KlineSnapshot
 import java.util.Locale
+import com.smarttradeai.nextgen.monitor.MonitoringControl
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -105,6 +106,10 @@ fun SmartTradeDashboard() {
             "Binance AI Market Assistant",
             color = grey,
             fontSize = 13.sp
+            
+Spacer(Modifier.height(12.dp))
+MonitoringControl()
+
         )
 
         Spacer(Modifier.height(20.dp))
