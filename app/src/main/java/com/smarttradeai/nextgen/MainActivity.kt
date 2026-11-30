@@ -22,13 +22,12 @@ import com.smarttradeai.nextgen.account.BinanceApiConnectionScreen
 import com.smarttradeai.nextgen.data.BinanceMarketRepository
 import com.smarttradeai.nextgen.data.KlineSnapshot
 import com.smarttradeai.nextgen.monitor.MonitoringControl
+import com.smarttradeai.nextgen.ui.FuturesIntelligenceCard
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContent {
             MaterialTheme {
                 SmartTradeRoot()
@@ -39,69 +38,40 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun SmartTradeRoot() {
-
-    var showAccountScreen by remember {
-        mutableStateOf(false)
-    }
+    var showAccountScreen by remember { mutableStateOf(false) }
 
     if (showAccountScreen) {
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(0xFF10151F))
         ) {
-
             TextButton(
-                onClick = {
-                    showAccountScreen = false
-                },
+                onClick = { showAccountScreen = false },
                 modifier = Modifier.padding(start = 8.dp)
             ) {
-                Text(
-                    "← Back to Dashboard",
-                    color = Color.White
-                )
+                Text("← Back to Dashboard", color = Color.White)
             }
-
             BinanceApiConnectionScreen()
         }
-
     } else {
-
-        SmartTradeDashboard(
-            onOpenAccount = {
-                showAccountScreen = true
-            }
-        )
+        SmartTradeDashboard {
+            showAccountScreen = true
+        }
     }
 }
 
 @Composable
-fun SmartTradeDashboard(
-    onOpenAccount: () -> Unit
-) {
-
-    val repository = remember {
-        BinanceMarketRepository()
-    }
-
+fun SmartTradeDashboard(onOpenAccount: () -> Unit) {
+    val repository = remember { BinanceMarketRepository() }
     val market by repository.market.collectAsState()
 
-    var selectedTimeframe by remember {
-        mutableStateOf("1m")
-    }
-
-    var selectedEngine by remember {
-        mutableStateOf<String?>(null)
-    }
+    var selectedTimeframe by remember { mutableStateOf("1m") }
+    var selectedEngine by remember { mutableStateOf<String?>(null) }
 
     DisposableEffect(repository) {
         repository.start()
-
-        onDispose {
-            repository.stop()
-        }
+        onDispose { repository.stop() }
     }
 
     val dark = Color(0xFF10151F)
@@ -115,21 +85,16 @@ fun SmartTradeDashboard(
     val engines = listOf(
         "Whale Activity Detector" to
             "अभी विकासाधीन है। बड़े ट्रेड, वॉल्यूम और औसत ट्रेड साइज का विश्लेषण जरूरी है।",
-
         "Liquidity Sweep Detector" to
             "अभी विकासाधीन है। पुराने High/Low, Wick और Breakout का विश्लेषण जरूरी है।",
-
         "Order Flow & CVD" to
             "अभी विकासाधीन है। Buyer और Seller के ट्रेड वॉल्यूम का विश्लेषण जरूरी है।",
-
         "Liquidation Risk Detector" to
             "Liquidation Stream उपलब्ध है, लेकिन Risk Calculation अभी लागू नहीं है।",
-
         "Open Interest & Funding" to
-            "अभी विकासाधीन है। Open Interest और Funding Rate का डेटा जोड़ना बाकी है।",
-
+            "अब Futures Intelligence कार्ड में Open Interest और Funding Rate का लाइव सार्वजनिक डेटा दिखेगा।",
         "AI Decision Engine" to
-            "अभी विकासाधीन है। सभी Engines के सत्यापित परिणाम मिलने के बाद ही निर्णय बनेगा। अभी कोई BUY/SELL Signal जारी नहीं किया जा रहा।"
+            "अभी विकासाधीन है। सभी Engines के सत्यापित परिणाम मिलने के बाद ही BUY/SELL/WAIT निर्णय बनेगा।"
     )
 
     Column(
@@ -139,7 +104,6 @@ fun SmartTradeDashboard(
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-
         Text(
             "SmartTradeAI",
             color = white,
@@ -175,16 +139,10 @@ fun SmartTradeDashboard(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = card
-            ),
+            colors = CardDefaults.cardColors(containerColor = card),
             shape = RoundedCornerShape(16.dp)
         ) {
-
-            Column(
-                Modifier.padding(18.dp)
-            ) {
-
+            Column(Modifier.padding(18.dp)) {
                 Text(
                     "BTCUSDT",
                     color = white,
@@ -194,34 +152,14 @@ fun SmartTradeDashboard(
 
                 Spacer(Modifier.height(14.dp))
 
-                PriceLine(
-                    "SPOT PRICE",
-                    market.spotPrice,
-                    green,
-                    26
-                )
-
+                PriceLine("SPOT PRICE", market.spotPrice, green, 26)
                 Spacer(Modifier.height(12.dp))
-
-                PriceLine(
-                    "FUTURES PRICE",
-                    market.futuresPrice,
-                    white,
-                    22
-                )
-
+                PriceLine("FUTURES PRICE", market.futuresPrice, white, 22)
                 Spacer(Modifier.height(12.dp))
-
-                PriceLine(
-                    "MARK PRICE",
-                    market.markPrice,
-                    white,
-                    20
-                )
+                PriceLine("MARK PRICE", market.markPrice, white, 20)
 
                 if (market.futuresDataError.isNotBlank()) {
                     Spacer(Modifier.height(8.dp))
-
                     Text(
                         "Futures Data: ${market.futuresDataError}",
                         color = Color(0xFFFFB86B),
@@ -242,21 +180,8 @@ fun SmartTradeDashboard(
 
         Spacer(Modifier.height(8.dp))
 
-        StatusRow(
-            "Binance Spot",
-            market.spotConnected,
-            green,
-            grey,
-            white
-        )
-
-        StatusRow(
-            "Binance Futures",
-            market.futuresConnected,
-            green,
-            grey,
-            white
-        )
+        StatusRow("Binance Spot", market.spotConnected, green, grey, white)
+        StatusRow("Binance Futures", market.futuresConnected, green, grey, white)
 
         Spacer(Modifier.height(20.dp))
 
@@ -275,32 +200,36 @@ fun SmartTradeDashboard(
 
         Spacer(Modifier.height(8.dp))
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("1m", "5m", "15m", "1h").forEach { tf ->
-
                 FilterChip(
                     selected = selectedTimeframe == tf,
-                    onClick = {
-                        selectedTimeframe = tf
-                    },
-                    label = {
-                        Text(tf)
-                    }
+                    onClick = { selectedTimeframe = tf },
+                    label = { Text(tf) }
                 )
             }
         }
 
-        CandleCard(
-            candle,
-            selectedTimeframe,
-            card,
-            white,
-            grey,
-            green
+        CandleCard(candle, selectedTimeframe, card, white, grey, green)
+
+        Spacer(Modifier.height(20.dp))
+
+        Text(
+            "FUTURES INTELLIGENCE",
+            color = white,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
         )
+
+        Text(
+            "Open Interest • Funding Rate • Mark Price",
+            color = grey,
+            fontSize = 12.sp
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        FuturesIntelligenceCard()
 
         Spacer(Modifier.height(20.dp))
 
@@ -320,32 +249,24 @@ fun SmartTradeDashboard(
         Spacer(Modifier.height(8.dp))
 
         engines.forEach { (name, detail) ->
-
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
-                    .clickable {
-                        selectedEngine = name
-                    },
-                colors = CardDefaults.cardColors(
-                    containerColor = card
-                )
+                    .clickable { selectedEngine = name },
+                colors = CardDefaults.cardColors(containerColor = card)
             ) {
-
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-
                     Text(
                         name,
                         color = white,
                         modifier = Modifier.weight(1f)
                     )
-
                     Text(
                         "In Development",
                         color = grey,
@@ -376,30 +297,15 @@ fun SmartTradeDashboard(
     }?.second
 
     if (selectedEngine != null && engineDetail != null) {
-
         AlertDialog(
-            onDismissRequest = {
-                selectedEngine = null
-            },
-
-            title = {
-                Text(selectedEngine!!)
-            },
-
-            text = {
-                Text(engineDetail)
-            },
-
+            onDismissRequest = { selectedEngine = null },
+            title = { Text(selectedEngine!!) },
+            text = { Text(engineDetail) },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        selectedEngine = null
-                    }
-                ) {
+                TextButton(onClick = { selectedEngine = null }) {
                     Text("Close")
                 }
             },
-
             containerColor = card,
             titleContentColor = white,
             textContentColor = grey
@@ -414,28 +320,17 @@ private fun PriceLine(
     color: Color,
     size: Int
 ) {
+    Text(label, color = Color(0xFF9BA8B8))
 
     Text(
-        label,
-        color = Color(0xFF9BA8B8)
-    )
-
-    Text(
-        if (price > 0.0)
-            "$" + String.format(
-                Locale.US,
-                "%,.2f",
-                price
-            )
-        else
-            "Waiting for data...",
-
+        if (price > 0.0) {
+            "$" + String.format(Locale.US, "%,.2f", price)
+        } else {
+            "Waiting for data..."
+        },
         color = color,
         fontSize = size.sp,
-        fontWeight = if (size >= 26)
-            FontWeight.Bold
-        else
-            FontWeight.Normal
+        fontWeight = if (size >= 26) FontWeight.Bold else FontWeight.Normal
     )
 }
 
@@ -448,21 +343,13 @@ private fun CandleCard(
     grey: Color,
     green: Color
 ) {
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 8.dp),
-
-        colors = CardDefaults.cardColors(
-            containerColor = card
-        )
+        colors = CardDefaults.cardColors(containerColor = card)
     ) {
-
-        Column(
-            Modifier.padding(14.dp)
-        ) {
-
+        Column(Modifier.padding(14.dp)) {
             Text(
                 "BTCUSDT • $timeframe",
                 color = white,
@@ -470,54 +357,25 @@ private fun CandleCard(
             )
 
             if (candle == null) {
-
                 Text(
                     "Waiting for candle data...",
                     color = grey,
                     modifier = Modifier.padding(top = 8.dp)
                 )
-
             } else {
-
                 Spacer(Modifier.height(8.dp))
-
-                Text(
-                    "Open  ${formatPrice(candle.open)}",
-                    color = grey
-                )
-
-                Text(
-                    "High  ${formatPrice(candle.high)}",
-                    color = green
-                )
-
-                Text(
-                    "Low   ${formatPrice(candle.low)}",
-                    color = Color(0xFFFF7373)
-                )
-
-                Text(
-                    "Close ${formatPrice(candle.close)}",
-                    color = white
-                )
-
+                Text("Open  ${formatPrice(candle.open)}", color = grey)
+                Text("High  ${formatPrice(candle.high)}", color = green)
+                Text("Low   ${formatPrice(candle.low)}", color = Color(0xFFFF7373))
+                Text("Close ${formatPrice(candle.close)}", color = white)
                 Text(
                     "Volume ${
-                        String.format(
-                            Locale.US,
-                            "%.4f",
-                            candle.volume
-                        )
+                        String.format(Locale.US, "%.4f", candle.volume)
                     } BTC",
                     color = grey
                 )
-
                 Text(
-                    if (candle.isClosed)
-                        "Candle closed"
-                    else
-                        "Candle updating",
-
+                    if (candle.isClosed) "Candle closed" else "Candle updating",
                     color = green,
                     fontSize = 11.sp
                 )
@@ -527,12 +385,7 @@ private fun CandleCard(
 }
 
 private fun formatPrice(value: Double): String {
-
-    return "$" + String.format(
-        Locale.US,
-        "%,.2f",
-        value
-    )
+    return "$" + String.format(Locale.US, "%,.2f", value)
 }
 
 @Composable
@@ -543,43 +396,25 @@ fun StatusRow(
     grey: Color,
     white: Color
 ) {
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-
         colors = CardDefaults.cardColors(
             containerColor = Color(0xFF1C2635)
         )
     ) {
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(14.dp),
-
             verticalAlignment = Alignment.CenterVertically
         ) {
-
-            Text(
-                title,
-                color = white
-            )
-
+            Text(title, color = white)
             Spacer(Modifier.weight(1f))
-
             Text(
-                if (connected)
-                    "Connected"
-                else
-                    "Disconnected",
-
-                color = if (connected)
-                    green
-                else
-                    grey,
-
+                if (connected) "Connected" else "Disconnected",
+                color = if (connected) green else grey,
                 fontSize = 12.sp
             )
         }
