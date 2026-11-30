@@ -1,4 +1,3 @@
-
 package com.smarttradeai.nextgen
 
 import android.os.Bundle
@@ -420,3 +419,4 @@ fun StatusRow(
         }
     }
 }
+
